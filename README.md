@@ -65,5 +65,5 @@ Both submissions are recorded in Google Sheets.
 - Generate expense reporting dashboards.
 
 **Project:** Week 2 – Building Automations and Managing Integrations  
-**Organization:** Valentino Analytics and Automations 
+**Organization:** Valentino Analytics and Automations
 **Case Study:** Pesi Pesi Logistics
