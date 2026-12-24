@@ -1,0 +1,327 @@
+{
+  "name": "Val_Week 2 Project: FINANCE: Employee Expense Claim Processor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "expense-claim",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8ed59927-d1a5-4632-af78-d9ae59204093",
+      "name": "Receive Claim",
+      "webhookId": "e411be48-398c-4d92-9b10-6a78d76e035a"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ziPcYtZRWauRZXDzc15f8XiIlXW5eHcCvI2ybfKAbc8",
+          "mode": "list",
+          "cachedResultName": "Pesi Pesi_Expense Claims",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ziPcYtZRWauRZXDzc15f8XiIlXW5eHcCvI2ybfKAbc8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ziPcYtZRWauRZXDzc15f8XiIlXW5eHcCvI2ybfKAbc8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Submission Date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Employee Name": "={{ $json.body.name }}",
+            "Email": "={{ $json.body.email }}",
+            "Amount": "={{ $json.body.amount }}",
+            "Description ": "={{ $json.body.description }}",
+            "Status": "Pending Review"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Submission Date",
+              "displayName": "Submission Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Employee Name",
+              "displayName": "Employee Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description ",
+              "displayName": "Description ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        0
+      ],
+      "id": "3a058d41-6514-43df-8549-09fdf3b92bcb",
+      "name": "Log Claim",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zq5xiXBymdJit9YF",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ab737bd7-7506-40bd-b15b-760c959a0ae9",
+              "leftValue": "={{ $('Receive Claim').item.json.body.amount }}",
+              "rightValue": 10000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "9fc608a9-62fc-46fc-bf60-8476b782aaef",
+      "name": "Check Amount"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Receive Claim').item.json.body.email }}",
+        "subject": "Your expense claim is approved",
+        "emailType": "text",
+        "message": "=Hello {{ $('Receive Claim').item.json.body.name }},  \n\nYour expense claim has been automatically approved.  Amount: KES {{ $('Receive Claim').item.json.body.amount }} Description: {{ $('Receive Claim').item.json.body.description }}  \n\nThank you. \nPesi Pesi Logistics Finance Team.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -144
+      ],
+      "id": "0f902b3b-386b-44bf-bee1-cda1e8e7784c",
+      "name": "Send Approval Email",
+      "webhookId": "cdc8860d-ff8b-4c20-825e-159ff2ef04e6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RrFcmak0aV9aHXr2",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "buildwithvalentino@gmail.com",
+        "subject": "Expense Claim needs your review",
+        "message": "=Hello Finance Manager,  \n\nA new expense claim requires your review.  Employee: {{ $('Receive Claim').item.json.body.name }} Amount: KES {{ $('Receive Claim').item.json.body.amount }} Description: {{ $('Receive Claim').item.json.body.description }} \n\nKindly review this claim and advise on approval.  \n\nPesi Pesi Logistics Finance Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        32
+      ],
+      "id": "0bfe037c-baa9-490e-808a-ec63bfef8ecb",
+      "name": "Send Manager Review Email",
+      "webhookId": "e4642b19-1b54-43cf-97a4-7002d7daa8f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RrFcmak0aV9aHXr2",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -48
+      ],
+      "id": "59060441-7e8b-4f70-afde-efb6f514ccab",
+      "name": "Future Step: Check Approval Status API",
+      "notesInFlow": true,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "notes": "Future integration with an Approval Status API.\n\nThis step will retrieve the manager's approval decision,\nupdate the expense claim status in Google Sheets,\nand notify the employee of the final decision."
+    },
+    {
+      "parameters": {
+        "content": "PESI PESI LOGISTICS – EXPENSE CLAIM PROCESSOR\n\nThis workflow automates employee expense claim submissions.\n- Receives claims through a POST webhook.\n- Logs every submission in Google Sheets.\n- Checks the claim amount against the Ksh 10k threshold\n- Automatically approves claims below Ksh 10k\n- Routes claims of Ksh 10k and above to a manager for review.\n- Sends email notifications.\n- Includes a placeholder for future approval API integration.\n\nObjective: Reduce manual processing, improve efficiency, and maintain an accurate expense claim record.",
+        "height": 544,
+        "width": 384,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -496,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "34fd23d7-3118-432a-be0c-426f02d5ed84",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Claim": {
+      "main": [
+        [
+          {
+            "node": "Log Claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Claim": {
+      "main": [
+        [
+          {
+            "node": "Check Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Amount": {
+      "main": [
+        [
+          {
+            "node": "Send Approval Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Manager Review Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Manager Review Email": {
+      "main": [
+        [
+          {
+            "node": "Future Step: Check Approval Status API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval Email": {
+      "main": [
+        [
+          {
+            "node": "Future Step: Check Approval Status API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Future Step: Check Approval Status API": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "12de03f8-169c-4b8f-87de-286c0e4fafcb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "54c797c8279901bf04a2be093d57466b3276f73730590f362ea0cc85024987df"
+  },
+  "nodeGroups": [],
+  "id": "ZNfvlXxE6HpDU8CM",
+  "tags": []
+}
